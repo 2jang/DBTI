@@ -3,7 +3,6 @@ import subprocess
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 import os
-from static.stt.voice_assistant import recognize_speech, search_type
 
 app = Flask(__name__)
 CORS(app)
@@ -196,33 +195,6 @@ def mbti_api():
             ]
         }
     })
-
-@app.route('/stt')
-def stt():
-    return render_template('index2.html')
-
-@app.route('/api/speech', methods=['POST'])
-def speech_call():
-    print("음성 인식 요청 받음")  # 디버깅: 요청 받은 시점 출력
-    try:
-        text = recognize_speech()  # 음성 인식 실행
-        print(f"음성 인식 결과: {text}")  # 디버깅: 인식된 텍스트 출력
-
-        type_name, result = search_type(text)
-        print(f"검색 결과: {type_name}, {result}")  # 디버깅: 검색 결과 출력
-
-        if result is None:
-            print("음성 인식 실패 또는 해당 데이터 없음")  # 디버깅: 인식 실패 메시지 출력
-            return jsonify({"message": "음성 인식 실패 또는 해당 데이터 없음"}), 400
-
-        return jsonify({
-            "type": type_name,
-            "result": result
-        })
-    except Exception as e:
-        print(f"예외 발생: {e}")  # 디버깅: 예외 발생 메시지 출력
-        return jsonify({"message": f"서버 오류: {str(e)}"}), 500
-
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
