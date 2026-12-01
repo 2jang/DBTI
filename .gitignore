@@ -170,3 +170,6 @@ instance/*
 
 /static/keystore/
 .idea
+
+# 홈서버 전용 설정
+.env.homeserver

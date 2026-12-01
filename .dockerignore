@@ -1,0 +1,34 @@
+# 이미지에 넣지 않을 것.
+
+# 환경 파일. 설정은 compose 의 env_file 로만 넣는다.
+.env
+.env.*
+!.env.example
+
+# 이력·캐시
+.git/
+.github/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# 로컬에서 생긴 파일
+*.sqlite3
+instance/
+
+# 에디터·OS
+.idea/
+.vscode/
+**/.DS_Store
+
+# 실행에 쓰지 않는 것
+homeserver/
+compose.homeserver.yml
+Dockerfile
+.dockerignore
+.gitignore
+README.md
+LICENSE
+tests/
