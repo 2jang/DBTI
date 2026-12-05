@@ -307,7 +307,8 @@
             position: fixed;
             right: 20px;
             bottom: 20px;
-            z-index: 30;
+            /* 결과 창(.modal, 10)보다 낮게 두어, 결과 창이 열리면 그 뒤로 가려지게 한다 */
+            z-index: 5;
             display: flex;
             align-items: center;
             gap: 8px;
