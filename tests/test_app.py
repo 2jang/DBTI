@@ -230,3 +230,19 @@ def test_rate_limit_window_moves_on():
 @pytest.mark.parametrize("path", ["/kakao_api", "/mbti_api", "/submit_dbti", "/stt", "/api/speech"])
 def test_kakao_and_speech_routes_are_gone(client, path):
     assert client.post(path, json={}).status_code == 404
+
+
+def test_mbti_to_dbti_table_follows_letter_rule():
+    """검사 화면의 MBTI→DBTI 변환표: 16유형이 서로 다른 DBTI 로 가고, 글자별 규칙을 따른다.
+
+    T→W, F→C / S→N, N→T / E·I 그대로 / J→L, P→A. 예전 표는 ENFP·ESTP 두 칸이 어긋나
+    ENTP 와 ESTP 가 둘 다 WTEA 가 되고 CTEA 는 나오지 않았다.
+    """
+    source = (dbti.BASE_DIR / "templates" / "index.html").read_text(encoding="utf-8")
+    body = re.search(r"const mbtiToDBTI = \{(.*?)\};", source, re.S).group(1)
+    table = dict(re.findall(r"'([EI][SN][TF][JP])': '([CW][TN][EI][AL])'", body))
+    assert len(table) == 16
+    assert set(table.values()) == set(dbti.DBTI_TYPES)
+    for mbti, code in table.items():
+        ei, sn, tf, jp = mbti
+        assert code == {"T": "W", "F": "C"}[tf] + {"S": "N", "N": "T"}[sn] + ei + {"J": "L", "P": "A"}[jp], mbti
