@@ -157,7 +157,10 @@ def client_ip():
 
 @app.route("/")
 def home():
-    return render_template("index.html", page_data=PAGE_DATA)
+    response = app.make_response(render_template("index.html", page_data=PAGE_DATA))
+    # 화면에 CSV 자료와 스크립트가 들어 있으므로, 배포하면 바로 새 화면이 보이게 브라우저가 매번 확인하게 한다.
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 # ---------- 챗봇 ----------

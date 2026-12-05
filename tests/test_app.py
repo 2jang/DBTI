@@ -90,7 +90,9 @@ def test_system_prompt_has_every_match_but_no_urls():
 
 
 def test_index_embeds_cards_and_results(client):
-    html = client.get("/").get_data(as_text=True)
+    res = client.get("/")
+    assert res.headers["Cache-Control"] == "no-cache"
+    html = res.get_data(as_text=True)
     found = re.search(r'<script id="dbti-data" type="application/json">(.*?)</script>', html, re.S)
     data = json.loads(found.group(1))
     assert data["dogs"]["ENFP"]["breed"] == "퍼그"
