@@ -566,7 +566,7 @@
         .chat-form {
             display: flex;
             gap: 8px;
-            padding: 10px 12px 6px;
+            padding: 10px 12px 12px;
             background-color: var(--background-color);
         }
 
@@ -600,15 +600,6 @@
         .chat-suggestions button:disabled {
             opacity: 0.5;
             cursor: default;
-        }
-
-        .chat-note {
-            margin: 0;
-            padding: 0 12px 10px;
-            background-color: var(--background-color);
-            font-size: 0.72rem;
-            color: #94a3b8;
-            text-align: center;
         }
 
         @media (max-width: 768px) {
@@ -709,7 +700,6 @@
                placeholder="MBTI나 궁금한 점을 적어 주세요" aria-label="챗봇에게 보낼 메시지">
         <button type="submit" id="chat-send">보내기</button>
     </form>
-    <p class="chat-note">AI가 만든 답이라 틀린 내용이 있을 수 있어요.</p>
 </section>
 
 <input type="hidden" id="EI" value="0">

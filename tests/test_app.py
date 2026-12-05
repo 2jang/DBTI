@@ -3,6 +3,7 @@
 실행: python -m pytest
 """
 import json
+import logging
 import re
 
 import pytest
@@ -115,8 +116,39 @@ def test_chat_streams_reply(client, upstream):
     assert body["model"] == "anthropic/claude-haiku-5.5"
     assert body["reasoning"] == {"effort": "low"}
     assert body["stream"] is True
-    assert body["messages"][0] == {"role": "system", "content": dbti.SYSTEM_PROMPT}
+    # 시스템 프롬프트에 캐시 표시를 붙이고, 캐시가 맞도록 처리 업체를 한 곳으로 모은다
+    assert body["messages"][0] == {
+        "role": "system",
+        "content": [{"type": "text", "text": dbti.SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
+    }
+    assert body["provider"] == {"order": ["anthropic"]}
     assert body["messages"][1:] == [{"role": "user", "content": "enfp"}]
+
+
+def test_chat_sends_no_provider_when_order_is_empty(client, upstream, monkeypatch):
+    calls, _ = upstream
+    monkeypatch.setattr(dbti, "OPENROUTER_PROVIDER_ORDER", [])
+    assert ask(client).status_code == 200
+    assert "provider" not in calls[0]["json"]
+
+
+def test_chat_logs_usage_with_cache(client, upstream, caplog):
+    _, reply = upstream
+    usage = {
+        "prompt_tokens": 8628,
+        "completion_tokens": 181,
+        "cost": 0.00017876,
+        "prompt_tokens_details": {"cached_tokens": 8606, "cache_write_tokens": 0},
+    }
+    last = {"provider": "Anthropic", "choices": [{"delta": {"content": ""}, "finish_reason": "stop"}], "usage": usage}
+    reply["lines"] = [sse_line("답"), ("data: " + json.dumps(last)).encode(), b"data: [DONE]"]
+    caplog.set_level(logging.INFO, logger=dbti.app.logger.name)
+
+    events = events_of(ask(client))
+
+    assert events == [{"type": "text", "text": "답"}, {"type": "done"}]
+    logged = [r.getMessage() for r in caplog.records if r.getMessage().startswith("챗봇 사용량")]
+    assert logged == ["챗봇 사용량: 처리 Anthropic, 입력 8628토큰(캐시 읽기 8606, 캐시 쓰기 0), 출력 181토큰, 비용 $0.00017876"]
 
 
 def test_chat_skips_keepalive_and_reports_stream_error(client, upstream):

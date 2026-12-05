@@ -25,6 +25,8 @@ DBTI 프로젝트는 사용자의 MBTI 성향에 맞는 반려견을 추천하�
 - CSV 세 개(`mbti_types.csv`, `dog_match.csv`, `dbti_types.csv`)를 서버가 시작할 때 읽어, 챗봇 안내문(`chatbot/system-prompt.txt`) 뒤에 붙여 시스템 프롬프트로 넣습니다. 자료가 각각 16줄이라 따로 검색(RAG)하지 않습니다.
 - 챗봇이 강아지를 추천하면 답 끝에 `[[MBTI:ENFP]]` 같은 표시를 붙이고, 화면이 그 표시를 `dog_match.csv`의 사진·특징 카드로 바꿉니다. 사진 주소는 모델이 아니라 CSV에서 가져옵니다.
 - 서버(`POST /api/chat`)는 OpenRouter의 스트리밍 응답에서 답 글자만 꺼내 SSE로 화면에 보냅니다.
+- **프롬프트 캐싱**: 시스템 프롬프트(약 8,600토큰)에 캐시 표시(`cache_control`)를 붙입니다. 5분 안에 오는 다음 질문은 이 부분을 캐시에서 읽어, 질문 한 번의 비용이 약 $0.0012에서 $0.0002로 줄어듭니다. 같은 모델을 여러 업체가 처리하고 캐시는 업체마다 따로라서, 요청을 Anthropic으로 먼저 보냅니다(`OPENROUTER_PROVIDER_ORDER`).
+- 요청마다 입력·출력 토큰, 캐시 읽기·쓰기 토큰, 비용을 서버 기록에 한 줄씩 남깁니다.
 - 공개 데모라 한 주소에서 10분에 20번, 모두 합쳐 한 시간에 300번까지만 답합니다.
 
 ## 🏗️ 프로젝트 구조
@@ -93,6 +95,7 @@ DBTI/
 | `OPENROUTER_API_KEY` | 없음 | OpenRouter API 키 |
 | `OPENROUTER_MODEL` | `anthropic/claude-haiku-5.5` | 챗봇 모델 |
 | `OPENROUTER_REASONING_EFFORT` | `low` | 추론 강도. 비우면 보내지 않습니다. |
+| `OPENROUTER_PROVIDER_ORDER` | `anthropic` | 먼저 보낼 처리 업체(쉼표로 여러 곳). 캐시가 맞도록 한 업체로 모읍니다. 비우면 보내지 않습니다. |
 | `OPENROUTER_API_URL` | `https://openrouter.ai/api/v1/chat/completions` | 시험할 때 가짜 서버로 바꿀 수 있습니다. |
 
 ### 테스트

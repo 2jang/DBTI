@@ -5,9 +5,11 @@
 
 CSV 세 개(MBTI 설명, MBTI별 강아지, DBTI 유형)는 서버가 시작할 때 한 번 읽는다.
 챗봇에는 시스템 프롬프트로 통째로 넣고, 화면에는 강아지 카드와 검사 결과용으로 넘긴다.
+시스템 프롬프트에는 캐시 표시를 붙여, 5분 안에 오는 다음 요청은 그 부분을 캐시에서 읽게 한다.
 """
 import csv
 import json
+import logging
 import os
 import re
 import threading
@@ -26,6 +28,12 @@ OPENROUTER_API_URL = os.environ.get("OPENROUTER_API_URL") or "https://openrouter
 OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL") or "anthropic/claude-haiku-5.5"
 # 추론 강도. 비워 두면 보내지 않는다.
 OPENROUTER_REASONING_EFFORT = os.environ.get("OPENROUTER_REASONING_EFFORT", "low")
+# 먼저 보낼 처리 업체(OpenRouter provider). 같은 모델을 여러 업체가 처리하고 캐시는 업체마다 따로라서,
+# 한 업체로 모아야 다음 요청이 캐시를 쓴다. 쉼표로 여러 곳을 적고, 비우면 보내지 않는다.
+# 적은 업체가 실패하면 OpenRouter 가 다른 업체로 넘긴다.
+OPENROUTER_PROVIDER_ORDER = [
+    name.strip() for name in os.environ.get("OPENROUTER_PROVIDER_ORDER", "anthropic").split(",") if name.strip()
+]
 
 MAX_MESSAGES = 12           # 한 번에 보내는 최근 대화 수
 MAX_USER_CHARS = 500        # 사용자 메시지 한 개의 최대 길이(화면 입력 칸과 같다)
@@ -39,6 +47,7 @@ ALL_LIMIT, ALL_WINDOW = 300, 60 * 60   # 모두 합쳐 한 시간에 300번
 ERROR_TEXT = "지금은 답을 만들 수 없어요. 잠시 후 다시 시도해 주세요."
 
 app = Flask(__name__)
+app.logger.setLevel(logging.INFO)  # 챗봇 사용량(캐시 읽기·쓰기 포함)을 요청마다 한 줄씩 남긴다
 
 
 # ---------- 데이터 ----------
@@ -193,13 +202,42 @@ def clean_messages(raw):
     return out, None
 
 
+def system_message():
+    """시스템 프롬프트에 캐시 표시를 붙인다.
+
+    시스템 프롬프트는 모든 대화에서 같으므로, 5분 안에 오는 다음 요청은 이 부분을 캐시에서 읽는다
+    (입력 가격의 1/10). 처음 한 번은 캐시에 쓰는 값(1.25배)을 낸다.
+    """
+    return {
+        "role": "system",
+        "content": [{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
+    }
+
+
+def log_usage(usage, served_by):
+    details = usage.get("prompt_tokens_details") or {}
+    app.logger.info(
+        "챗봇 사용량: 처리 %s, 입력 %s토큰(캐시 읽기 %s, 캐시 쓰기 %s), 출력 %s토큰, 비용 $%s",
+        served_by or "?",
+        usage.get("prompt_tokens"),
+        details.get("cached_tokens", 0),
+        details.get("cache_write_tokens", 0),
+        usage.get("completion_tokens"),
+        usage.get("cost"),
+    )
+
+
 def sse(event):
     return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
 
 def relay(upstream):
-    """OpenRouter 의 SSE 에서 답 글자만 꺼내 화면으로 보낸다. [DONE] 을 받지 못하고 끝나면 오류로 알린다."""
+    """OpenRouter 의 SSE 에서 답 글자만 꺼내 화면으로 보낸다. [DONE] 을 받지 못하고 끝나면 오류로 알린다.
+
+    마지막 조각에 실려 오는 사용량(캐시 포함)과 처리 업체는 기록으로 남긴다.
+    """
     completed = False
+    usage, served_by = None, None
     try:
         for line in upstream.iter_lines():
             if not line or line.startswith(b":"):  # 빈 줄, 연결 유지용 주석(": OPENROUTER PROCESSING")
@@ -215,10 +253,15 @@ def relay(upstream):
                 app.logger.error("OpenRouter 스트림 오류: %s", str(chunk["error"])[:300])
                 yield sse({"type": "error", "message": ERROR_TEXT})
                 return
+            served_by = chunk.get("provider") or served_by
+            if isinstance(chunk.get("usage"), dict):
+                usage = chunk["usage"]
             for choice in chunk.get("choices") or []:
                 text = (choice.get("delta") or {}).get("content")
                 if text:
                     yield sse({"type": "text", "text": text})
+        if usage:
+            log_usage(usage, served_by)
         if completed:
             yield sse({"type": "done"})
         else:
@@ -248,12 +291,14 @@ def chat():
 
     payload = {
         "model": OPENROUTER_MODEL,
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + messages,
+        "messages": [system_message()] + messages,
         "stream": True,
         "max_tokens": MAX_OUTPUT_TOKENS,
     }
     if OPENROUTER_REASONING_EFFORT:
         payload["reasoning"] = {"effort": OPENROUTER_REASONING_EFFORT}
+    if OPENROUTER_PROVIDER_ORDER:
+        payload["provider"] = {"order": OPENROUTER_PROVIDER_ORDER}
 
     try:
         upstream = requests.post(
