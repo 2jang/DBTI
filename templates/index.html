@@ -136,6 +136,24 @@
             background-color: #3a7bd5;
         }
 
+        .intro-chat-button {
+            margin-top: 14px;
+            padding: 12px 24px;
+            font: inherit;
+            font-size: 1rem;
+            font-weight: bold;
+            background-color: var(--background-color);
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .intro-chat-button:hover {
+            background-color: var(--secondary-color);
+        }
+
         .question {
             height: 100%;
             display: flex;
@@ -208,7 +226,7 @@
         .modal {
             display: none;
             position: fixed;
-            z-index: 1;
+            z-index: 10;
             left: 0;
             top: 0;
             width: 100%;
@@ -218,11 +236,14 @@
 
         .modal-content {
             background-color: var(--background-color);
-            margin: 15% auto;
+            margin: 5vh auto;
             padding: 30px;
             border: 1px solid #888;
             width: 80%;
             max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-sizing: border-box;
             text-align: center;
             border-radius: 15px;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
@@ -234,10 +255,360 @@
             font-size: 28px;
             font-weight: bold;
             cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
         }
 
         .close:hover {
             color: #000;
+        }
+
+        .result-name {
+            margin: 0 0 14px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .result-traits {
+            margin: 0 0 18px;
+            padding-left: 20px;
+            text-align: left;
+            line-height: 1.6;
+            color: #4b5563;
+        }
+
+        .result-solution {
+            padding: 14px 16px;
+            text-align: left;
+            line-height: 1.6;
+            background-color: var(--secondary-color);
+            border-radius: 12px;
+        }
+
+        .result-solution h3 {
+            margin: 0 0 6px;
+            font-size: 1rem;
+            color: var(--primary-color);
+        }
+
+        .result-solution p {
+            margin: 0;
+        }
+
+        .result-chat-button {
+            margin-top: 22px;
+        }
+
+        /* ----- 챗봇 ----- */
+
+        .chat-launcher {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 999px;
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            font: inherit;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .chat-launcher:hover {
+            background-color: #3a7bd5;
+        }
+
+        .chat-launcher .icon {
+            font-size: 1.3rem;
+            line-height: 1;
+        }
+
+        body.chat-open .chat-launcher {
+            display: none;
+        }
+
+        .chat-panel {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 40;
+            width: 380px;
+            height: min(640px, calc(100vh - 40px));
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--background-color);
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-panel.open {
+            display: flex;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 12px 14px 16px;
+            background-color: var(--primary-color);
+            color: var(--background-color);
+        }
+
+        .chat-avatar {
+            width: 38px;
+            height: 38px;
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: var(--background-color);
+            font-size: 1.4rem;
+        }
+
+        .chat-title {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.35;
+        }
+
+        .chat-title strong {
+            font-size: 1rem;
+        }
+
+        .chat-title span {
+            font-size: 0.78rem;
+            opacity: 0.9;
+        }
+
+        .chat-close {
+            padding: 4px 8px;
+            border: none;
+            background: none;
+            color: var(--background-color);
+            font-size: 1.7rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .chat-log {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px;
+            overflow-y: auto;
+            background-color: var(--secondary-color);
+        }
+
+        .chat-row {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .chat-row.user {
+            align-items: flex-end;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .chat-row.bot .chat-bubble {
+            background-color: var(--background-color);
+            border-top-left-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .chat-row.user .chat-bubble {
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            border-top-right-radius: 4px;
+        }
+
+        .chat-bubble.error {
+            color: #b42318;
+        }
+
+        .typing {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px 0;
+        }
+
+        .typing span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #94a3b8;
+            animation: typing 1.2s infinite ease-in-out;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+            40% { opacity: 1; transform: translateY(-3px); }
+        }
+
+        .dog-card {
+            width: 85%;
+            max-width: 280px;
+            overflow: hidden;
+            background-color: var(--background-color);
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .dog-card img,
+        .dog-photo-fallback {
+            display: block;
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            background-color: #e0f2fe;
+        }
+
+        .dog-photo-fallback {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+        }
+
+        .dog-card-body {
+            padding: 12px 14px 14px;
+        }
+
+        .dog-card-mbti {
+            margin: 0;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .dog-card h4 {
+            margin: 2px 0 8px;
+            font-size: 1.1rem;
+        }
+
+        .dog-card ul {
+            margin: 0 0 10px;
+            padding-left: 18px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #4b5563;
+        }
+
+        .dog-card a {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .dog-card a:hover {
+            text-decoration: underline;
+        }
+
+        .chat-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px 12px 0;
+            background-color: var(--background-color);
+        }
+
+        .chat-suggestions[hidden] {
+            display: none;
+        }
+
+        .chat-suggestions button {
+            padding: 6px 12px;
+            border: 1px solid var(--primary-color);
+            border-radius: 999px;
+            background-color: var(--background-color);
+            color: var(--primary-color);
+            font: inherit;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .chat-suggestions button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 8px;
+            padding: 10px 12px 6px;
+            background-color: var(--background-color);
+        }
+
+        .chat-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            font: inherit;
+            font-size: 0.95rem;
+        }
+
+        .chat-form input:focus {
+            outline: 2px solid var(--primary-color);
+            border-color: transparent;
+        }
+
+        .chat-form button {
+            padding: 0 16px;
+            border: none;
+            border-radius: 999px;
+            background-color: var(--accent-color);
+            color: var(--background-color);
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .chat-form button:disabled,
+        .chat-suggestions button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .chat-note {
+            margin: 0;
+            padding: 0 12px 10px;
+            background-color: var(--background-color);
+            font-size: 0.72rem;
+            color: #94a3b8;
+            text-align: center;
         }
 
         @media (max-width: 768px) {
@@ -252,6 +623,29 @@
 
             .option {
                 padding: 12px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .chat-panel {
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                height: 100%;
+                height: 100dvh;
+                border-radius: 0;
+            }
+
+            .chat-launcher {
+                right: 14px;
+                bottom: 14px;
+                padding: 10px 14px;
+                font-size: 0.9rem;
+            }
+
+            /* 16px 보다 작으면 iOS 가 입력할 때 화면을 확대한다 */
+            .chat-form input {
+                font-size: 16px;
             }
         }
     </style>
@@ -272,25 +666,63 @@
         </div>
     </div>
     <div id="modal" class="modal">
-        <div class="modal-content">
-            <span class="close">&times;</span>
-            <svg width="150" height="150" viewBox="0 0 200 200">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="result-title">
+            <button type="button" class="close" aria-label="결과 닫기">&times;</button>
+            <svg width="150" height="150" viewBox="0 0 200 200" aria-hidden="true">
                 <circle cx="100" cy="100" r="90" fill="#e0f2fe"/>
                 <text x="50" y="120" font-size="80">🐕</text>
             </svg>
-            <h2>나의 강아지 성향</h2>
+            <h2 id="result-title">나의 강아지 성향</h2>
             <h1 id="result-mbti"></h1>
-            <p id="result-description"></p>
+            <p id="result-name" class="result-name"></p>
+            <ul id="result-traits" class="result-traits"></ul>
+            <div id="result-solution-box" class="result-solution">
+                <h3>이렇게 키워 주세요</h3>
+                <p id="result-solution"></p>
+            </div>
+            <button type="button" id="result-chat" class="submit result-chat-button">🐶 챗봇에게 더 물어보기</button>
         </div>
     </div>
 </div>
+
+<button type="button" id="chat-launcher" class="chat-launcher" aria-controls="chat-panel" aria-expanded="false">
+    <span class="icon" aria-hidden="true">🐶</span><span>강아지 추천 챗봇</span>
+</button>
+
+<section id="chat-panel" class="chat-panel" role="dialog" aria-label="DBTI 챗봇">
+    <header class="chat-header">
+        <div class="chat-avatar" aria-hidden="true">🐶</div>
+        <div class="chat-title">
+            <strong>DBTI 챗봇</strong>
+            <span>MBTI를 알려 주시면 어울리는 강아지를 찾아 드려요</span>
+        </div>
+        <button type="button" id="chat-close" class="chat-close" aria-label="챗봇 닫기">&times;</button>
+    </header>
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <div id="chat-suggestions" class="chat-suggestions">
+        <button type="button" data-text="제 MBTI는 ENFP예요">ENFP예요</button>
+        <button type="button" data-text="INTJ에게 어울리는 강아지는 뭐예요?">INTJ에게 맞는 강아지</button>
+        <button type="button" data-text="강아지 성향 검사(DBTI)는 뭐예요?">DBTI 검사가 뭐예요?</button>
+    </div>
+    <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" maxlength="500" autocomplete="off"
+               placeholder="MBTI나 궁금한 점을 적어 주세요" aria-label="챗봇에게 보낼 메시지">
+        <button type="submit" id="chat-send">보내기</button>
+    </form>
+    <p class="chat-note">AI가 만든 답이라 틀린 내용이 있을 수 있어요.</p>
+</section>
 
 <input type="hidden" id="EI" value="0">
 <input type="hidden" id="SN" value="0">
 <input type="hidden" id="TF" value="0">
 <input type="hidden" id="JP" value="0">
 
+<!-- 서버가 CSV 에서 만든 자료: 강아지 카드(dog_match.csv)와 검사 결과 설명(dbti_types.csv) -->
+<script id="dbti-data" type="application/json">{{ page_data | tojson }}</script>
+
 <script>
+    const DATA = JSON.parse(document.getElementById('dbti-data').textContent);
+
     const q = {
         1: {"title": "산책을 나가려고 하는데,", "type": "EI", "A": "사람과 강아지가 많은 번화한 공원으로 가고 싶어한다", "B": "조용하고 한적한 곳으로 가고 싶어한다"},
         2: {"title": "산책 중 낯선 강아지를 만났을 때,", "type": "EI", "A": "꼬리를 흔들며 반갑게 다가간다", "B": "조심스럽게 냄새를 맡으며 경계한다"},
@@ -317,6 +749,7 @@
     const questionContainer = document.getElementById('question-container');
     const modal = document.getElementById('modal');
     const closeBtn = document.querySelector('.close');
+    const resultChatButton = document.getElementById('result-chat');
 
     function createQuestions() {
         const introDiv = document.createElement('div');
@@ -325,6 +758,7 @@
         <h1 style="color: #4a90e2; font-size: 2.5rem; margin-bottom: 20px;">내 강아지의 성향은?</h1>
         <p style="font-size: 1.2rem; color: #4b5563; margin-bottom: 30px;">당신의 강아지 성향을 알아보세요!</p>
         <button id="start-button" style="padding: 15px 30px; font-size: 1.2rem; background-color: #4a90e2; color: white; border: none; border-radius: 5px; cursor: pointer;">시작하기</button>
+        <button type="button" id="intro-chat-button" class="intro-chat-button">🐶 내 MBTI에 맞는 강아지 찾기</button>
     `;
         questionContainer.appendChild(introDiv);
 
@@ -355,6 +789,7 @@
                 firstQuestion.scrollIntoView({behavior: 'smooth'});
             }
         });
+        document.getElementById('intro-chat-button').addEventListener('click', () => openChat());
     }
 
     function updateCharacterPositions() {
@@ -418,38 +853,33 @@
         mbti += document.getElementById('TF').value < 2 ? 'F' : 'T';
         mbti += document.getElementById('JP').value < 2 ? 'P' : 'J';
 
-        let dbti = convertMBTItoDBTI(mbti);
-        /* 추가한것 : dbti 정보를 app.py로 넘겨주는거 */
-        fetch('/submit_dbti', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({dbti: dbti}),
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                return response.json();
-            })
-            .then(data => {
-                console.log('Success:', data);
-                document.getElementById('result-mbti').textContent = dbti;
-                document.getElementById('result-description').textContent = `당신의 강아지는 ${dbti} 성향을 가지고 있습니다.`;
-                modal.style.display = 'block';
+        const dbti = convertMBTItoDBTI(mbti);
+        renderResult(dbti);
+        modal.style.display = 'block';
+    }
 
-            })
-            .catch((error) => {
-                console.error('Error:', error);
-                alert(error);
-                alert('결과를 제출하는 중 오류가 발생했습니다. 다시 시도해 주세요.');
-
-                //서버 통신 오류가 나도 결과는 띄워줌
-                document.getElementById('result-mbti').textContent = dbti;
-                document.getElementById('result-description').textContent = `당신의 강아지는 ${dbti} 성향을 가지고 있습니다.`;
-                modal.style.display = 'block';
-            });
+    /* 검사 결과 창: dbti_types.csv 의 유형 이름, 특징, 양육 방법을 보여 준다 */
+    function renderResult(dbti) {
+        const info = DATA.dbti[dbti];
+        const traits = document.getElementById('result-traits');
+        document.getElementById('result-mbti').textContent = dbti;
+        traits.replaceChildren();
+        if (!info) {
+            document.getElementById('result-name').textContent = '결과를 찾지 못했어요. 다시 검사해 주세요.';
+            document.getElementById('result-solution-box').hidden = true;
+            resultChatButton.hidden = true;
+            return;
+        }
+        document.getElementById('result-name').textContent = info.name;
+        info.traits.forEach(text => {
+            const li = document.createElement('li');
+            li.textContent = text;
+            traits.appendChild(li);
+        });
+        document.getElementById('result-solution').textContent = info.solution;
+        document.getElementById('result-solution-box').hidden = false;
+        resultChatButton.hidden = false;
+        resultChatButton.dataset.dbti = dbti;
     }
 
     /* 추가한것 : mbti처럼 검사를 했는데 이를 DBTI로 변환해주는거 */
@@ -479,6 +909,240 @@
         if (event.target == modal) {
             modal.style.display = 'none';
         }
+    });
+
+    /* 마지막 글자에 받침이 있으면 '이에요', 없으면 '예요' */
+    function withCopula(word) {
+        const code = word.trim().slice(-1).charCodeAt(0);
+        const hasFinal = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 !== 0;
+        return word + (hasFinal ? '이에요' : '예요');
+    }
+
+    resultChatButton.addEventListener('click', () => {
+        const dbti = resultChatButton.dataset.dbti;
+        const info = DATA.dbti[dbti];
+        modal.style.display = 'none';
+        openChat(`우리 강아지 성향 검사 결과는 ${dbti} ${withCopula(info.name)}. 어떤 성향이고 어떻게 키우면 좋을까요?`);
+    });
+
+    /* ----- 챗봇: 질문을 /api/chat 으로 보내고, 답을 받는 대로 말풍선에 이어 쓴다 ----- */
+
+    const chatPanel = document.getElementById('chat-panel');
+    const chatLauncher = document.getElementById('chat-launcher');
+    const chatLog = document.getElementById('chat-log');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chatSend = document.getElementById('chat-send');
+    const chatSuggestions = document.getElementById('chat-suggestions');
+
+    const CHAT_ERROR = '지금은 답을 만들 수 없어요. 잠시 후 다시 시도해 주세요.';
+    // 챗봇이 강아지를 추천하면 답 끝에 [[MBTI:ENFP]] 같은 표시를 붙인다. 이 표시를 강아지 카드로 바꾼다.
+    const DOG_MARKER = /\[\[\s*MBTI\s*[:：]\s*([A-Za-z]{4})\s*\]\]/g;
+
+    const chatHistory = [];  // 서버에 보내는 대화(사용자 질문과 챗봇 답)
+    let chatBusy = false;
+    let chatGreeted = false;
+    let composing = false;   // 한글 조합 중에는 Enter 로 보내지 않는다
+
+    class ChatError extends Error {}
+
+    function openChat(message) {
+        chatPanel.classList.add('open');
+        document.body.classList.add('chat-open');
+        chatLauncher.setAttribute('aria-expanded', 'true');
+        if (!chatGreeted) {
+            chatGreeted = true;
+            addBotText('안녕하세요! MBTI를 알려 주시면 성향이 잘 맞는 강아지를 추천해 드려요.\n강아지 성향 검사(DBTI) 결과가 궁금할 때도 물어보세요.');
+        }
+        if (message) {
+            sendMessage(message);
+        } else if (window.matchMedia('(pointer: fine)').matches) {
+            chatInput.focus();
+        }
+    }
+
+    function closeChat() {
+        chatPanel.classList.remove('open');
+        document.body.classList.remove('chat-open');
+        chatLauncher.setAttribute('aria-expanded', 'false');
+        chatLauncher.focus();
+    }
+
+    function addRow(role) {
+        const row = document.createElement('div');
+        row.className = `chat-row ${role}`;
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble';
+        row.appendChild(bubble);
+        chatLog.appendChild(row);
+        return {row, bubble};
+    }
+
+    function addBotText(text) {
+        renderText(addRow('bot').bubble, text);
+        scrollChat();
+    }
+
+    function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+    }
+
+    function renderText(element, text) {
+        element.innerHTML = escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    /* 답에서 강아지 표시를 떼어 낸다. 아직 받는 중이면 끝에 걸친 반쪽 표시도 숨긴다. */
+    function splitReply(text, finished) {
+        const codes = [];
+        let shown = text.replace(DOG_MARKER, (_, code) => {
+            const mbti = code.toUpperCase();
+            if (DATA.dogs[mbti] && !codes.includes(mbti)) codes.push(mbti);
+            return '';
+        });
+        if (!finished) shown = shown.replace(/\[(\[[^\]]*\]?)?$/, '');
+        return {text: shown.replace(/[ \t]+\n/g, '\n').trim(), codes};
+    }
+
+    function dogCard(mbti) {
+        const dog = DATA.dogs[mbti];
+        const card = document.createElement('article');
+        card.className = 'dog-card';
+
+        const img = document.createElement('img');
+        img.alt = `${dog.breed} 사진`;
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => {
+            const fallback = document.createElement('div');
+            fallback.className = 'dog-photo-fallback';
+            fallback.setAttribute('aria-hidden', 'true');
+            fallback.textContent = '🐕';
+            img.replaceWith(fallback);
+        });
+        img.src = dog.image;
+
+        const body = document.createElement('div');
+        body.className = 'dog-card-body';
+        const tag = document.createElement('p');
+        tag.className = 'dog-card-mbti';
+        tag.textContent = `${dog.mbti} ${dog.mbtiName} · ${dog.nickname}`;
+        const title = document.createElement('h4');
+        title.textContent = dog.breed;
+        const list = document.createElement('ul');
+        dog.traits.forEach(text => {
+            const li = document.createElement('li');
+            li.textContent = text;
+            list.appendChild(li);
+        });
+        const link = document.createElement('a');
+        link.href = dog.link;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = `나무위키에서 ${dog.breed} 더 보기 ↗`;
+        body.append(tag, title, list, link);
+
+        card.append(img, body);
+        return card;
+    }
+
+    function scrollChat() {
+        chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function setBusy(busy) {
+        chatBusy = busy;
+        chatSend.disabled = busy;
+        chatSuggestions.querySelectorAll('button').forEach(button => button.disabled = busy);
+    }
+
+    async function sendMessage(rawText) {
+        const text = rawText.trim().slice(0, 500);
+        if (!text || chatBusy) return;
+        chatSuggestions.hidden = true;
+        chatHistory.push({role: 'user', content: text});
+        addRow('user').bubble.textContent = text;
+        const {row, bubble} = addRow('bot');
+        bubble.innerHTML = '<span class="typing" role="status" aria-label="답을 쓰는 중"><span></span><span></span><span></span></span>';
+        scrollChat();
+        setBusy(true);
+
+        let reply = '';
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({messages: chatHistory.slice(-12)}),
+            });
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                throw new ChatError(body.error || CHAT_ERROR);
+            }
+
+            // 서버는 SSE(data: {...} 한 줄과 빈 줄)로 답 조각을 보낸다.
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            let finished = false;
+            while (!finished) {
+                const {value, done} = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, {stream: true});
+                let cut;
+                while ((cut = buffer.indexOf('\n\n')) >= 0) {
+                    const block = buffer.slice(0, cut);
+                    buffer = buffer.slice(cut + 2);
+                    for (const line of block.split('\n')) {
+                        if (!line.startsWith('data:')) continue;
+                        const event = JSON.parse(line.slice(5));
+                        if (event.type === 'text') {
+                            reply += event.text;
+                            const partial = splitReply(reply, false).text;
+                            if (partial) renderText(bubble, partial);
+                            scrollChat();
+                        } else if (event.type === 'error') {
+                            throw new ChatError(event.message || CHAT_ERROR);
+                        } else if (event.type === 'done') {
+                            finished = true;
+                        }
+                    }
+                }
+            }
+            if (!finished) throw new ChatError('답을 받다가 연결이 끊겼어요. 다시 시도해 주세요.');
+
+            const {text: answer, codes} = splitReply(reply, true);
+            if (!answer && !codes.length) throw new ChatError(CHAT_ERROR);
+            renderText(bubble, answer);
+            codes.forEach(mbti => row.appendChild(dogCard(mbti)));
+            chatHistory.push({role: 'assistant', content: reply});
+        } catch (error) {
+            chatHistory.pop();  // 답을 받지 못한 질문은 대화 기록에서 뺀다
+            const partial = splitReply(reply, true).text;
+            const message = error instanceof ChatError ? error.message : CHAT_ERROR;
+            renderText(bubble, (partial ? partial + '\n\n' : '') + message);
+            bubble.classList.add('error');
+        } finally {
+            setBusy(false);
+            scrollChat();
+        }
+    }
+
+    chatLauncher.addEventListener('click', () => openChat());
+    document.getElementById('chat-close').addEventListener('click', closeChat);
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && chatPanel.classList.contains('open')) closeChat();
+    });
+    chatSuggestions.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (button) sendMessage(button.dataset.text);
+    });
+    chatInput.addEventListener('compositionstart', () => composing = true);
+    chatInput.addEventListener('compositionend', () => composing = false);
+    chatForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (composing || chatBusy) return;
+        const text = chatInput.value;
+        if (!text.trim()) return;
+        chatInput.value = '';
+        sendMessage(text);
     });
 </script>
 </body>
