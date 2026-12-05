@@ -232,6 +232,29 @@ def test_kakao_and_speech_routes_are_gone(client, path):
     assert client.post(path, json={}).status_code == 404
 
 
+def test_docs_page_loads_scalar(client):
+    res = client.get("/docs")
+    assert res.status_code == 200
+    assert res.mimetype == "text/html"
+    html = res.get_data(as_text=True)
+    assert f"@scalar/api-reference@{dbti.api_docs.SCALAR_VERSION}/" in html
+    assert 'integrity="sha384-' in html
+    assert '"url": "/openapi.json"' in html
+
+
+def test_openapi_documents_every_route(client):
+    doc = client.get("/openapi.json").get_json()
+    assert doc["openapi"].startswith("3.")
+    documented = {(path, method.upper()) for path, item in doc["paths"].items() for method in item}
+    served = {
+        (rule.rule, method)
+        for rule in dbti.app.url_map.iter_rules()
+        if rule.endpoint not in ("static", "docs", "openapi_document")
+        for method in rule.methods - {"HEAD", "OPTIONS"}
+    }
+    assert documented == served
+
+
 def test_mbti_to_dbti_table_follows_letter_rule():
     """검사 화면의 MBTI→DBTI 변환표: 16유형이 서로 다른 DBTI 로 가고, 글자별 규칙을 따른다.
 

@@ -1,7 +1,8 @@
 """DBTI 웹 서버.
 
-- GET  /          반려견 성향(DBTI) 검사와 MBTI 강아지 추천 챗봇이 있는 화면
-- POST /api/chat  챗봇 대화. OpenRouter 가 만드는 답을 받는 대로 SSE 로 흘려보낸다.
+- GET  /              반려견 성향(DBTI) 검사와 MBTI 강아지 추천 챗봇이 있는 화면
+- POST /api/chat      챗봇 대화. OpenRouter 가 만드는 답을 받는 대로 SSE 로 흘려보낸다.
+- GET  /docs          API 문서(Scalar). 내용은 api_docs.py 의 OpenAPI 문서(GET /openapi.json)다.
 
 CSV 세 개(MBTI 설명, MBTI별 강아지, DBTI 유형)는 서버가 시작할 때 한 번 읽는다.
 챗봇에는 시스템 프롬프트로 통째로 넣고, 화면에는 강아지 카드와 검사 결과용으로 넘긴다.
@@ -20,6 +21,8 @@ from urllib.parse import quote
 
 import requests
 from flask import Flask, Response, jsonify, render_template, request
+
+import api_docs
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -168,6 +171,20 @@ def client_ip():
 def home():
     response = app.make_response(render_template("index.html", page_data=PAGE_DATA))
     # 화면에 CSV 자료와 스크립트가 들어 있으므로, 배포하면 바로 새 화면이 보이게 브라우저가 매번 확인하게 한다.
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+# ---------- API 문서 ----------
+
+@app.get("/openapi.json")
+def openapi_document():
+    return jsonify(api_docs.OPENAPI)
+
+
+@app.get("/docs")
+def docs():
+    response = app.make_response(api_docs.scalar_html("DBTI API 문서", "/openapi.json"))
     response.headers["Cache-Control"] = "no-cache"
     return response
 

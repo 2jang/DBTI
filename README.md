@@ -127,6 +127,9 @@ OpenRouter를 부르지 않고 가짜 응답으로 시험합니다.
         ```
     -   답을 만들다 실패하면 `{"type": "error", "message": "..."}`를 보냅니다. 요청이 잘못되면 400, 키가 없으면 503, 사용량을 넘으면 429를 `{"error": "..."}` 형태로 돌려줍니다.
 
+-   **`GET /docs`**:
+    -   API 문서 화면(Scalar). 위 두 엔드포인트를 설명한 OpenAPI 문서(`GET /openapi.json`, `api_docs.py`)를 보여 줍니다.
+
 ## 🧩 사용된 기술
 
 -   **언어**: Python, JavaScript
